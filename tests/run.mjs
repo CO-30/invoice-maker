@@ -70,7 +70,7 @@ const SHEET_STUBS=`const settings={company:"",rep:"",zip:"",addr1:"",addr2:"",te
 const TYPES={invoice:{title:"請求書",noLbl:"請求No.",dateLbl:"請求日",dueLbl:"お支払期限",greet:""},estimate:{title:"見積書",noLbl:"見積No.",dateLbl:"見積日",dueLbl:"",greet:""},receipt:{title:"領収書",noLbl:"",dateLbl:"",dueLbl:"",greet:""}};
 const esc=s=>String(s??""); const yen=n=>"¥"+Math.round(n); const num=n=>String(Math.round(n)); const fmtDate=d=>d||""; const stampImg=()=>""; const ROWS=21; const EST_ROWS=12;
 function renderReceiptSimple(){return "";}`;
-const {renderSheet, renderEstimate} = extractWith(["calc","renderSheet","renderEstimate"], SHEET_STUBS);
+const {renderSheet, renderEstimate} = extractWith(["calc","coRep","renderSheet","renderEstimate"], SHEET_STUBS);
 const docBase={type:"invoice",no:"I1",date:"2026-10-16",due:"",client:"c",honor:"御中",contact:"",subject:"s",items:[{desc:"a",qty:1,unit:"式",price:1100}],taxRate:"10",rounding:"floor"};
 test("請求書 税込ラベル", ()=>{ const h=renderSheet({...docBase,taxIn:true}); eq([/単価\(税込\)/.test(h),/金額\(税込\)/.test(h),/小計\(税抜\)/.test(h),/内消費税（10％）/.test(h)],[true,true,true,true]); });
 test("請求書 税抜は従来ラベル", ()=>{ const h=renderSheet(docBase); eq([/税込\)/.test(h),/小計\(税抜\)/.test(h),/>消費税（10％）</.test(h)],[false,false,true]); });

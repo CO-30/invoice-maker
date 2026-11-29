@@ -1515,7 +1515,7 @@ const API_OPS = {
 <script src="feedback/feedback-widget.js?v=1.14.0"></script>
 <script>
 /* ============ 定数・既定 ============ */
-const APP_VERSION="1.16.1";
+const APP_VERSION="1.16.2";
 // 要望の受付先（共通の要望受付GASのウェブアプリURL …/exec）。空なら送信欄は「未設定」と表示
 const FEEDBACK_URL="https://script.google.com/macros/s/AKfycbwRiAKzdRhW0SQFyNuoIlGmPQx9rGA199TT0weaKZ-v3-G4nmfdddiot9f45Rs9mSNCQQ/exec";
 const DEFAULT_STAMP = ""; // 社判は利用者が設定で登録する（見本の印は入れない）
@@ -2020,26 +2020,25 @@ function renderSheet(d){
   s+=H(19.3,227.6,107.5);
   s+=A(58,114,"ご担当："); s+=A(98,114,esc(d.contact),"",100); s+=A(201,115,"様");
   // 右上 No./日付
-  s+=A(344,90,T.noLbl); s+=A(422,90,esc(d.no));
+  s+=A(344,90,T.noLbl); s+=A(422,90,esc(d.no),"",66);
   s+=A(344,114,T.dateLbl); s+=A(418,114,fmtDate(d.date));
   // 件名
   s+=A(47,158,"件名：","b","","font-size:11.76px");
-  s+=A(87,159,esc(d.subject),"b");
+  s+=A(87,159,esc(d.subject),"b",198);
   s+=H(19.3,285.6,173)+H(19.3,285.6,174.7);
   s+=A(58,176,T.greet);
   // 発行者
-  s+=A(317,138,esc(S.company),"b","","font-size:13.44px");
-  s+=A(363,141,S.rep?"代表："+esc(S.rep):"");
-  s+=A(316,177,S.zip?"〒"+esc(S.zip):""); s+=A(316,191,esc(S.addr1)); s+=A(316,206,esc(S.addr2));
-  s+=A(316,222,S.tel?"TEL:"+esc(S.tel):"","","","font-size:9.24px");
-  s+=A(316,237,S.email?"E-Mail："+esc(S.email):"","","","font-size:9.24px");
-  if(S.regno) s+=A(316,252,"登録番号："+esc(S.regno),"","","font-size:9.24px");
+  s+=A(317,138,coRep(S,46),"",171);
+  s+=A(316,177,S.zip?"〒"+esc(S.zip):""); s+=A(316,191,esc(S.addr1),"",172); s+=A(316,206,esc(S.addr2),"",172);
+  s+=A(316,222,S.tel?"TEL:"+esc(S.tel):"","",172,"font-size:9.24px");
+  s+=A(316,237,S.email?"E-Mail："+esc(S.email):"","",172,"font-size:9.24px");
+  if(S.regno) s+=A(316,252,"登録番号："+esc(S.regno),"",172,"font-size:9.24px");
   s+=stampImg("inv");
   // 合計金額
   s+=A(43,263,"合計金額","b","","font-size:11.76px");
   s+=A(130,263,yen(c.total),"b r",62,"font-size:11.76px");
   s+=A(229,263,"（税込）");
-  if(d.type==="receipt"){ s+=A(308,263,"但し　"+esc(d.subject||"上記の通り")+" として"); }
+  if(d.type==="receipt"){ s+=A(308,263,"但し　"+esc(d.subject||"上記の通り")+" として","",180); }
   else { s+=A(308,263,T.dueLbl+"："); s+=A(372,263,fmtDate(d.due)); }
   s+=H(19.3,285.6,279.7)+H(19.3,285.6,281.4)+H(370.4,488.9,279.7)+H(370.4,488.9,281.4);
   // 明細表
@@ -2053,7 +2052,7 @@ function renderSheet(d){
     const y=309.5+15.13*i, amt=(+it.qty||0)*(+it.price||0);
     if(it.date) s+=A(21,y,fmtDate(it.date).slice(5),"c",33);
     s+=A(58,y,esc(it.desc),"",225);
-    if(it.desc||it.price!=="") s+=A(297,y,(it.qty!==""&&it.qty!=null?esc(it.qty):"")+(it.unit?" "+esc(it.unit):""));
+    if(it.desc||it.price!=="") s+=A(297,y,(it.qty!==""&&it.qty!=null?esc(it.qty):"")+(it.unit?" "+esc(it.unit):""),"",44);
     if(it.price!=="") s+=A(343,y,num(+it.price),"r",83);
     if(it.desc||it.price!=="") s+=A(429,y,yen(amt),"r",57);
   });
@@ -2065,7 +2064,7 @@ function renderSheet(d){
   s+=H(285.6,488.9,640.1)+H(285.6,488.9,655.2)+H(285.6,488.9,670.3);
   // 振込先
   if(d.type!=="receipt" && (S.bank||S.bankNo)){
-    s+=A(22,643,"お振込先")+A(58,657,esc(S.bank))+A(60,673,esc(S.bankType))+A(58,687,esc(S.bankNo))+A(58,703,esc(S.bankName))+H(55.4,199.1,715.7);
+    s+=A(22,643,"お振込先")+A(58,657,esc(S.bank),"",140)+A(60,673,esc(S.bankType),"",138)+A(58,687,esc(S.bankNo),"",140)+A(58,703,esc(S.bankName),"",140)+H(55.4,199.1,715.7);
   }
   if(d.items.length>ROWS) s+=A(22,730,`※明細が${ROWS}行を超えています（${d.items.length}行）。印字されない行があります。`,"","","color:#b91c1c;font-size:9px");
   return `<div id="sheet">${s}</div>`;
@@ -2083,15 +2082,15 @@ function renderEstimate(d){
   s+=A(96,125,"ご担当：")+A(140,125,esc(d.contact),"",95)+A(238,125,"様");
   s+=A(359,97,"見積No.")+A(420,98,esc(d.no),"r",108);
   s+=A(359,125,"見積日")+A(420,126,fmtDate(d.date),"r",108);
-  s+=A(83,158,"件名：","b","","font-size:13px")+A(124,160,esc(d.subject),"b","","font-size:10.2px");
+  s+=A(83,158,"件名：","b","","font-size:13px")+A(124,160,esc(d.subject),"b",196,"font-size:10.2px");
   s+=H(66.4,321.9,178.1)+H(66.4,321.9,179.3);
   s+=A(96,180,"下記のとおり、御見積もり申し上げます。");
-  s+=A(341,180,esc(S.company),"b","","font-size:14.9px")+A(392,182,S.rep?"代表："+esc(S.rep):"");
-  s+=A(341,199,S.zip?"〒"+esc(S.zip):"")+A(341,218,esc(S.addr1))+A(341,236,esc(S.addr2));
-  s+=A(341,257,S.tel?"TEL:"+esc(S.tel):"","","","font-size:10.2px")+A(341,275,S.email?"E-Mail："+esc(S.email):"","","","font-size:10.2px");
-  if(S.regno) s+=A(341,292,"登録番号："+esc(S.regno),"","","font-size:10.2px");
+  s+=A(341,180,coRep(S,51),"",187);
+  s+=A(341,199,S.zip?"〒"+esc(S.zip):"")+A(341,218,esc(S.addr1),"",187)+A(341,236,esc(S.addr2),"",187);
+  s+=A(341,257,S.tel?"TEL:"+esc(S.tel):"","",187,"font-size:10.2px")+A(341,275,S.email?"E-Mail："+esc(S.email):"","",187,"font-size:10.2px");
+  if(S.regno) s+=A(341,292,"登録番号："+esc(S.regno),"",187,"font-size:10.2px");
   s+=stampImg("est");
-  s+=A(71,275,"有効期限：","","","font-size:10.2px")+A(124,274,esc(d.validText||""))+H(123.2,321.9,291.6);
+  s+=A(71,275,"有効期限：","","","font-size:10.2px")+A(124,274,esc(d.validText||""),"",196)+H(123.2,321.9,291.6);
   s+=A(83,324,"合計金額","b","","font-size:13px")+A(150,325,yen(c.total),"b r",90,"font-size:13px")+A(266,325,"（税込）");
   s+=H(66.4,321.9,346.8)+H(66.4,321.9,348);
   s+=`<div class="fill" style="left:66.4px;top:356.4px;width:462px;height:23px"></div>`;
@@ -2103,7 +2102,7 @@ function renderEstimate(d){
     const y=381+RP*i, amt=(+it.qty||0)*(+it.price||0);
     if(!(it.desc||it.price!=="")) return;
     s+=A(66.4,y,String(i+1),"c",28.4)+A(99,y,esc(it.desc),"",220);
-    s+=A(326,y,(it.qty!==""&&it.qty!=null?esc(it.qty):"")+(it.unit?"　"+esc(it.unit):""));
+    s+=A(326,y,(it.qty!==""&&it.qty!=null?esc(it.qty):"")+(it.unit?"　"+esc(it.unit):""),"",31);
     if(it.price!=="") s+=A(360,y,num(+it.price),"r",78);
     s+=A(446,y,yen(amt),"r",78);
   });
@@ -2127,12 +2126,12 @@ function renderReceiptSimple(d){
   let s="";
   s+=`<div class="fill" style="left:23.3px;top:54.8px;width:548.1px;height:49.6px;background:#80c5da"></div>`;
   s+=A(23.3,69,"領\u3000収\u3000書","b c",383,"font-size:18px");
-  s+=A(407.8,61,"No.")+A(470.1,61,esc(d.no));
+  s+=A(407.8,61,"No.")+A(470.1,61,esc(d.no),"",100);
   s+=A(407.8,86,"発行日")+A(474.7,85,fmtDate(d.date),"","","font-size:14px");
   // 宛名（下線 22.8〜221.6 の中央）
   s+=A(22.8,119,esc(d.client),"c",198.8,"font-size:14px")+A(223.6,123.4,esc(d.honor))+H(22.8,221.6,143.9);
   // 件名（但し書き）
-  s+=A(55.5,175.7,"件名","b","","font-size:16px")+A(107.7,175.5,esc(d.subject)+(d.subject?"として":""),"","","font-size:14px");
+  s+=A(55.5,175.7,"件名","b","","font-size:16px")+A(107.7,175.5,esc(d.subject)+(d.subject?"として":""),"",430,"font-size:14px");
   s+=H(22.8,538.3,203.4)+H(22.8,538.3,205.3);
   s+=A(24.8,224,"下記、正に領収いたしました。");
   // 金額
@@ -2144,18 +2143,39 @@ function renderReceiptSimple(d){
   s+=`<div class="box" style="left:25px;top:314px;width:63.6px;height:79.6px"></div>`;
   s+=A(57.4,344.9,"収","","","font-size:14px;color:#9a9a9a")+A(57.4,372.9,"入","","","font-size:14px;color:#9a9a9a")+A(40.3,344.9,"印","","","font-size:14px;color:#9a9a9a")+A(40.3,372.9,"紙","","","font-size:14px;color:#9a9a9a");
   // 発行者
-  s+=A(407.8,301,esc(S.company),"","","font-size:12px");
+  s+=A(407.8,301,esc(S.company),"",160,"font-size:12px");
   s+=A(407.8,324,S.zip?"〒"+esc(S.zip):"");
-  s+=A(397.7,342,esc(S.addr1))+A(397.7,359,esc(S.addr2));
-  s+=A(367.7,396,S.tel?"TEL："+esc(S.tel):"")+A(367.7,418,S.fax?"FAX："+esc(S.fax):"")+A(367,440,S.rep?"担当："+esc(S.rep):"");
+  s+=A(397.7,342,esc(S.addr1),"",170)+A(397.7,359,esc(S.addr2),"",170);
+  s+=A(367.7,396,S.tel?"TEL："+esc(S.tel):"","",130)+A(367.7,418,S.fax?"FAX："+esc(S.fax):"","",130)+A(367,440,S.rep?"担当："+esc(S.rep):"","",130);
   // 印鑑枠
   s+=`<div class="box" style="left:500.6px;top:380.8px;width:65.6px;height:72.4px;border-color:#a6a6a6"></div>`;
   s+=A(529.2,407.8,"㊞","","","font-size:10px;color:#777");
   s+=stampImg("rcp");
   return `<div id="sheet" class="rcp">${s}</div>`;
 }
+/* 会社名＋代表：会社名が短いときは代表名の位置を元Excelのまま、長いときは後ろへ送る（はみ出しは fitSheet で縮小） */
+function coRep(S,minW){
+  return `<span style="display:inline-block;min-width:${minW-4}px;font-weight:700;font-size:1.333em">${esc(S.company)}</span>`+(S.rep?`<span style="margin-left:4px">代表：${esc(S.rep)}</span>`:"");
+}
+/* 枠（width 指定のある文字）からはみ出す文字を自動調整：まず文字を小さく（最小75%）、それでも入らなければ字間を詰める（html2canvas で崩れない方法） */
+function fitSheet(root){
+  if(!root) return;
+  root.querySelectorAll(".a").forEach(el=>{
+    if(!el.style.width||el.style.whiteSpace==="pre-wrap"||!el.textContent) return;
+    const ratio=()=>{ const r=document.createRange(); r.selectNodeContents(el); const t=r.getBoundingClientRect().width, b=el.getBoundingClientRect().width; return b?t/b:0; };
+    if(ratio()<=1.001) return;
+    const f0=parseFloat(getComputedStyle(el).fontSize), top0=parseFloat(el.style.top)||0, min=f0*0.75;
+    let f=f0, k=ratio();
+    while(k>1.001&&f>min){ f=Math.max(min,f/Math.min(k,1.06)); el.style.fontSize=f+"px"; k=ratio(); }
+    el.style.top=(top0+(f0-f)*0.95)+"px"; // 文字の下端（ベースライン）を元の位置に保つ
+    if(k>1.001){ el.style.textAlign="left"; const n=[...el.textContent].length;
+      for(let i=0;i<4&&k>1.001;i++){ const over=el.getBoundingClientRect().width*(k-1)/(el.getBoundingClientRect().width/el.offsetWidth||1);
+        el.style.letterSpacing=((parseFloat(el.style.letterSpacing)||0)-over/n-0.05)+"px"; k=ratio(); } }
+  });
+}
 function renderPreview(){
-  const sc=$("#pvScale"); sc.innerHTML=renderSheet(cur);
+  const sc=$("#pvScale"); sc.innerHTML=renderSheet(cur); fitSheet(sc.firstChild);
+  if(document.fonts&&document.fonts.status!=="loaded"&&!renderPreview.waiting){ renderPreview.waiting=1; document.fonts.ready.then(()=>{ renderPreview.waiting=0; if($("#view-preview").classList.contains("active")) renderPreview(); }); }
   const w=Math.max(200,$("#pvWrap").clientWidth-20), k=w/595;
   sc.style.transform=`scale(${k})`; sc.style.width="595px"; $("#pvWrap").style.height=(842*k+20)+"px";
   bindStampAdj();
@@ -2184,6 +2204,7 @@ async function makePdf(){
   try{
     await (document.fonts?document.fonts.ready:Promise.resolve());
     await Promise.all([...host.querySelectorAll("img")].map(i=>i.decode?i.decode().catch(()=>{}):0));
+    fitSheet(host.firstChild);
     const canvas=await html2canvas(host.firstChild,{scale:3,backgroundColor:"#fff",useCORS:true,logging:false});
     const {jsPDF}=window.jspdf;
     const pdf=new jsPDF({orientation:"p",unit:"pt",format:"a4",compress:true});
@@ -2200,7 +2221,7 @@ async function makePdf(){
 }
 function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.target="_blank"; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); }
 $("#btnPdf").onclick=makePdf; $("#btnPdf2").onclick=makePdf;
-$("#btnPrint").onclick=()=>{ readEdit(); $("#printhost").innerHTML=renderSheet(cur); $("#printhost").style.display="block"; setTimeout(()=>{window.print(); setTimeout(()=>{$("#printhost").style.display="none";},500);},50); };
+$("#btnPrint").onclick=()=>{ readEdit(); $("#printhost").innerHTML=renderSheet(cur); $("#printhost").style.display="block"; (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{ fitSheet($("#printhost").firstChild); setTimeout(()=>{window.print(); setTimeout(()=>{$("#printhost").style.display="none";},500);},50); }); };
 
 /* ============ PDF取り込み ============ */
 // 帳票PDF → 書類データ（ブラウザ／node 共用。pdf.js の textContent を入力にする）
